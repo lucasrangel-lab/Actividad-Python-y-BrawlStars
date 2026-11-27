@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Brawl Stars | Centro de Operaciones Python</title>
+<style>
+:root{
+  --navy:#15204b; --blue:#2479e8; --cyan:#43d5ee; --yellow:#ffd52e;
+  --orange:#ff8a24; --red:#f04458; --purple:#8955e8; --green:#38c982;
+  --ink:#20294a; --muted:#65708e; --paper:#fffdf5; --line:#e8e6dc;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+ margin:0; color:var(--ink); font-family:Inter,ui-rounded,"Trebuchet MS",system-ui,sans-serif;
+ background:
+ radial-gradient(circle at 8% 8%,rgba(67,213,238,.23) 0 90px,transparent 91px),
+ radial-gradient(circle at 94% 19%,rgba(255,213,46,.25) 0 130px,transparent 131px),
+ radial-gradient(circle at 4% 72%,rgba(137,85,232,.13) 0 110px,transparent 111px),
+ #f2f5ff;
+}
+button{font:inherit}
+.hero{
+ position:relative; overflow:hidden; color:white; padding:26px 20px 54px;
+ background:linear-gradient(125deg,#162453 0%,#254da5 55%,#6d43c7 100%);
+ border-bottom:8px solid var(--yellow);
+}
+.hero:before,.hero:after{content:"";position:absolute;border:3px solid rgba(255,255,255,.12);border-radius:50%}
+.hero:before{width:300px;height:300px;right:-70px;top:-170px}
+.hero:after{width:190px;height:190px;left:-90px;bottom:-120px}
+.wrap{width:min(1100px,calc(100% - 32px));margin:auto}
+.topline{display:flex;justify-content:space-between;align-items:center;gap:12px;position:relative;z-index:1}
+.brand{font-weight:1000;letter-spacing:1.5px;font-size:.9rem}
+.tag{background:var(--yellow);color:#34274c;padding:8px 13px;border-radius:999px;font-size:.75rem;font-weight:1000;box-shadow:0 3px 0 #d99d14}
+.hero-main{position:relative;z-index:1;max-width:760px;margin:44px auto 0;text-align:center}
+.eyebrow{display:inline-block;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);padding:7px 13px;border-radius:999px;font-weight:800;font-size:.75rem;letter-spacing:1px}
+h1{font-size:clamp(2.2rem,7vw,4.8rem);line-height:.98;margin:18px 0 14px;text-transform:uppercase;text-shadow:0 5px 0 rgba(0,0,0,.2);font-weight:1000;letter-spacing:-2px}
+h1 span{color:var(--yellow)}
+.hero p{font-size:1.08rem;line-height:1.6;color:#e6edff;max-width:650px;margin:0 auto}
+.hero-actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:25px}
+.pill{border:0;border-radius:13px;padding:12px 18px;font-weight:900;text-decoration:none;cursor:pointer;transition:.18s;display:inline-block}
+.pill:hover{transform:translateY(-2px)}
+.pill-yellow{background:var(--yellow);color:#33284a;box-shadow:0 4px 0 #d69e16}
+.pill-light{background:white;color:#24315c;box-shadow:0 4px 0 #c9d5f0}
+main{padding:30px 0 60px}
+.mission-strip{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:-32px;position:relative;z-index:2}
+.stat{background:white;border:2px solid #e8eaff;border-radius:18px;padding:15px;text-align:center;box-shadow:0 7px 0 rgba(33,58,120,.08)}
+.stat b{display:block;font-size:1.02rem;color:#243a78}
+.stat small{color:var(--muted);font-weight:700}
+.section{margin-top:30px}
+.section-head{display:flex;align-items:center;gap:12px;margin-bottom:15px}
+.num{width:38px;height:38px;display:grid;place-items:center;border-radius:12px;background:var(--yellow);font-weight:1000;color:#3c3150;box-shadow:0 3px 0 #d6a315}
+h2{font-size:1.45rem;margin:0;color:#1d2b5c}
+.panel{background:var(--paper);border:2px solid white;border-radius:22px;padding:22px;box-shadow:0 9px 25px rgba(35,53,105,.08)}
+.panel p{line-height:1.65;margin:8px 0}
+.callout{border-left:5px solid var(--orange);background:#fff2dc;padding:14px 16px;border-radius:0 14px 14px 0;margin-top:14px;font-weight:700}
+.menu-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.option{display:flex;align-items:center;gap:13px;background:white;border:2px solid var(--line);border-radius:16px;padding:14px}
+.option .key{flex:0 0 38px;height:38px;border-radius:11px;display:grid;place-items:center;background:#e9f1ff;color:#2254ae;font-size:1.15rem;font-weight:1000}
+.option strong{display:block;margin-bottom:3px}
+.option small{color:var(--muted);line-height:1.4}
+.option:last-child{grid-column:1/-1}
+.brawler-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.brawler{border-radius:18px;overflow:hidden;background:white;border:2px solid #e8eaff;text-align:center;box-shadow:0 5px 0 rgba(33,58,120,.07)}
+.avatar{height:105px;display:grid;place-items:center;font-size:3.3rem;background:linear-gradient(145deg,#dff7ff,#dce5ff)}
+.brawler:nth-child(2) .avatar{background:linear-gradient(145deg,#fff0d6,#ffe2a4)}
+.brawler:nth-child(3) .avatar{background:linear-gradient(145deg,#e9ddff,#d5c2ff)}
+.brawler:nth-child(4) .avatar{background:linear-gradient(145deg,#d9f9e7,#b8f0d0)}
+.brawler strong{display:block;padding:10px 6px 2px}
+.brawler small{display:block;color:var(--muted);padding:0 6px 12px}
+.codebox{background:#17213f;color:#d9e6ff;border-radius:16px;padding:18px;overflow:auto;font: .93rem/1.7 "Cascadia Code",Consolas,monospace;border:2px solid #34446e}
+.codebox .comment{color:#8fa6d6}
+.codebox .string{color:#a8edbd}
+.tasks{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.task{background:white;border:2px solid #e8eaff;border-radius:17px;padding:16px}
+.task .task-label{font-size:.72rem;font-weight:1000;color:#8050d8;letter-spacing:.7px;text-transform:uppercase}
+.task h3{margin:6px 0 7px;font-size:1.05rem}
+.task p{color:#596582;font-size:.93rem;line-height:1.55;margin:0}
+details{background:white;border:2px solid #e7eaff;border-radius:15px;margin:10px 0;overflow:hidden}
+summary{cursor:pointer;padding:15px 17px;font-weight:900;list-style:none;display:flex;align-items:center;justify-content:space-between}
+summary:after{content:"＋";font-size:1.2rem;color:var(--purple)}
+details[open] summary:after{content:"−"}
+.hint{padding:0 17px 16px;color:#586582;line-height:1.6}
+.checklist{display:grid;gap:11px}
+.check{display:flex;gap:11px;align-items:flex-start;background:white;border:1.5px solid #e8eaff;padding:12px 14px;border-radius:13px;cursor:pointer}
+.check input{accent-color:#7048d7;width:19px;height:19px;margin-top:2px;flex:0 0 auto}
+.check span{line-height:1.45}
+.check input:checked+span{text-decoration:line-through;color:#8b93a9}
+.progress-wrap{margin-top:15px;background:#e8eaf5;border-radius:99px;height:12px;overflow:hidden}
+.progress{height:100%;width:0;background:linear-gradient(90deg,var(--blue),var(--purple),var(--green));transition:width .2s}
+.progress-text{font-size:.82rem;color:var(--muted);font-weight:800;margin-top:7px}
+.final{background:linear-gradient(120deg,#fff0a8,#ffe0a0);border:2px solid #ffcf55}
+footer{text-align:center;color:#7180a5;padding:0 16px 35px;font-size:.82rem}
+@media(max-width:720px){
+ .mission-strip{grid-template-columns:1fr}
+ .brawler-grid{grid-template-columns:repeat(2,1fr)}
+ .menu-grid,.tasks{grid-template-columns:1fr}
+ .option:last-child{grid-column:auto}
+ .hero-main{margin-top:32px}
+ .panel{padding:17px}
+}
+</style>
+</head>
+<body>
+<header class="hero">
+ <div class="wrap">
+  <div class="topline"><div class="brand">⭐ BRAWL STARS · PYTHON LAB</div><div class="tag">MISIÓN DE PROGRAMACIÓN</div></div>
+  <div class="hero-main">
+    <img src="https://thumb.wikimedia.org/wikipedia/en/thumb/b/b2/Brawl_Stars_logo_2025.svg/1280px-Brawl_Stars_logo_2025.svg.png?utm_source=en.wikipedia.org&utm_campaign=index&utm_content=thumbnail" alt="" width="250px">
+   <h1>¡Construye tu <span>menú!</span></h1>
+   <p>El centro de operaciones necesita un nuevo sistema. Tu misión es programar un menú interactivo para consultar, buscar y seleccionar Brawlers. ¡Tú tienes el control!</p>
+   <div class="hero-actions">
+    <a class="pill pill-yellow" href="#mision">Comenzar misión ↓</a>
+    <a class="pill pill-light" href="#desafios">Ver desafíos</a>
+   </div>
+  </div>
+ </div>
+</header>
+
+<main class="wrap">
+ <div class="mission-strip">
+  <div class="stat"><b>🐍 PYTHON</b><small>Tu herramienta</small></div>
+  <div class="stat"><b>🎮 5 OPCIONES</b><small>Un menú interactivo</small></div>
+  <div class="stat"><b>🏆 MISIÓN ACTIVA</b><small>¡A programar!</small></div>
+ </div>
+
+ <section class="section" id="mision">
+  <div class="section-head"><div class="num">01</div><h2>Tu misión</h2></div>
+  <div class="panel">
+   <p><strong>¡Atención, jugador!</strong> El Centro de Operaciones de Brawl Stars necesita un programa que permita administrar una pequeña colección de personajes.</p>
+   <p>Deberás crear un <strong>menú de opciones</strong> que se muestre continuamente hasta que el usuario decida salir. Cada opción tendrá una tarea diferente y el programa deberá responder correctamente a las elecciones del jugador.</p>
+   <div class="callout">🎯 Objetivo: construir un programa organizado utilizando listas, bucles, condicionales, funciones y procedimientos.</div>
+  </div>
+ </section>
+
+ <section class="section">
+  <div class="section-head"><div class="num">02</div><h2>El menú que debes construir</h2></div>
+  <div class="panel">
+   <div class="menu-grid">
+    <div class="option"><div class="key">1</div><div><strong>Consultar Brawlers</strong><small>Mostrar todos los personajes disponibles.</small></div></div>
+    <div class="option"><div class="key">2</div><div><strong>Buscar un Brawler</strong><small>Ingresar un nombre y comprobar si está disponible.</small></div></div>
+    <div class="option"><div class="key">3</div><div><strong>Seleccionar un Brawler</strong><small>Elegir un personaje y mostrar sus características.</small></div></div>
+    <div class="option"><div class="key">4</div><div><strong>Ver mi colección</strong><small>Consultar los personajes que fuiste agregando.</small></div></div>
+    <div class="option"><div class="key">5</div><div><strong>Salir del sistema</strong><small>Finalizar el programa con un mensaje de despedida.</small></div></div>
+   </div>
+   <div class="callout">Si el jugador ingresa una opción que no existe, el sistema debe avisarle y permitirle intentarlo nuevamente.</div>
+  </div>
+ </section>
+
+ <section class="section">
+  <div class="section-head"><div class="num">03</div><h2>Base de datos de Brawlers</h2></div>
+  <div class="panel">
+   <p>Estos son los personajes que tendrá disponibles el sistema. Utiliza sus nombres para crear tu lista inicial.</p>
+   <div class="brawler-grid">
+    <div class="brawler"><div class="avatar"><img src="https://static.wikia.nocookie.net/brawlstars/images/e/e5/Shelly_Portrait.png/revision/latest?cb=20250902220253&path-prefix=es" alt="" width="155px"></div><strong>Shelly</strong><small>Inicial</small></div>
+    <div class="brawler"><div class="avatar"><img src="https://static.metaforge.app/brawlstars/portraits/colt_portrait__A5xM4ABAfRGK4WxFVJt4.webp" alt="" width="115px"></div><strong>Colt</strong><small>Raro</small></div>
+    <div class="brawler"><div class="avatar"><img src="https://liquipedia.net/commons/images/9/92/Brawl_Spike.png" alt="" width="130px"></div><strong>Spike</strong><small>Legendario</small></div>
+    <div class="brawler"><div class="avatar"><img src="https://static.wikia.nocookie.net/brawlstars/images/4/48/Leon_Portrait.png/revision/latest/scale-to-width-down/250?cb=20200304182803" alt="" width="115px"></div><strong>Leon</strong><small>Legendario</small></div>
+   </div>
+   <p style="margin-top:18px"><strong>Comienza con estas listas:</p>
+   <div class="codebox"><span class="comment"># Personajes disponibles</span><br>brawlers = [<span class="string">"Shelly"</span>, <span class="string">"Colt"</span>, <span class="string">"Spike"</span>, <span class="string">"Leon"</span>]<br><br><span class="comment"># Personajes elegidos por el jugador</span><br>coleccion = []</div>
+   <p style="color:#65708e;font-size:.88rem">Puedes agregar más personajes si lo necesitas.</p>
+  </div>
+ </section>
+
+ <section class="section">
+  <div class="section-head"><div class="num">04</div><h2>Construye las funcionalidades</h2></div>
+  <div class="tasks">
+   <article class="task"><div class="task-label">Funcionalidad 1</div><h3>📋 Listado de personajes</h3><p>Recorre la lista de Brawlers y muestra cada nombre en pantalla. Numera los personajes para que sea más fácil identificarlos.</p></article>
+   <article class="task"><div class="task-label">Funcionalidad 2</div><h3>🔎 Buscador</h3><p>Pide al jugador el nombre de un Brawler. Comprueba si se encuentra en la lista y muestra un mensaje según el resultado.</p></article>
+   <article class="task"><div class="task-label">Funcionalidad 3</div><h3>⭐ Selección de personaje</h3><p>Permite ingresar el nombre de un personaje disponible y agregarlo a la colección. Informa si el personaje no existe.</p></article>
+   <article class="task"><div class="task-label">Funcionalidad 4</div><h3>🎒 Mi colección</h3><p>Recorre la lista de colección y muestra los personajes seleccionados. Si está vacía, informa que todavía no hay personajes.</p></article>
+   <article class="task"><div class="task-label">Funcionalidad 5</div><h3>🚪 Salir del sistema</h3><p>Cuando el jugador elija salir, muestra un mensaje de despedida y termina la repetición del menú.</p></article>
+   <article class="task"><div class="task-label">Integración</div><h3>🔁 Menú siempre disponible</h3><p>Después de completar una acción, el programa debe volver al menú principal, excepto cuando se elija salir.</p></article>
+  </div>
+ </section>
+
+ <section class="section">
+  <div class="section-head"><div class="num">05</div><h2>Pistas para tu programación</h2></div>
+  <div class="panel">
+   <p>¿Te encuentras bloqueado? Abre una pista cuando la necesites. ¡Intenta resolverlo antes de mirar!</p>
+   <details><summary>Pista 1 · ¿Cómo mantengo el menú funcionando?</summary><div class="hint">Piensa en un bucle que repita las instrucciones mientras una condición se cumpla. ¿Qué opción debería permitir terminar esa repetición?</div></details>
+   <details><summary>Pista 2 · ¿Cómo muestro todos los Brawlers?</summary><div class="hint">Necesitas recorrer cada elemento de la lista. Recuerda qué bucle utilizas cuando quieres visitar todos los elementos de una colección.</div></details>
+   <details><summary>Pista 3 · ¿Cómo organizo las opciones?</summary><div class="hint">Puedes utilizar una estructura condicional para comprobar qué número ingresó el jugador y ejecutar la acción correspondiente.</div></details>
+   <details><summary>Pista 4 · ¿Cómo separo el programa en partes?</summary><div class="hint">Crea funciones y procedimientos para tareas concretas. Por ejemplo, una parte puede mostrar el menú y otra puede listar los personajes. Recuerda: una función puede devolver un valor; un procedimiento realiza una acción sin necesidad de devolverlo.</div></details>
+   <details><summary>Pista 5 · ¿Cómo evito repetir personajes?</summary><div class="hint">Antes de agregar un Brawler a la colección, comprueba si ya se encuentra allí. Puedes combinar una condición con el operador <strong>in</strong>.</div></details>
+  </div>
+ </section>
+
+ <section class="section" id="desafios">
+  <div class="section-head"><div class="num">06</div><h2>Desafíos extra</h2></div>
+  <div class="panel">
+   <p>¿Terminaste el menú principal? ¡Demuestra que puedes llevar el sistema al siguiente nivel!</p>
+   <div class="tasks">
+    <article class="task"><div class="task-label">Desafío adicional</div><h3>🚫 Sin duplicados</h3><p>Evita que un mismo Brawler pueda agregarse dos veces a la colección.</p></article>
+    <article class="task"><div class="task-label">Desafío adicional</div><h3>🧹 Eliminar personaje</h3><p>Agrega una opción para quitar un personaje de la colección, siempre que esté guardado.</p></article>
+    <article class="task"><div class="task-label">Desafío adicional</div><h3>🔢 Contador de colección</h3><p>Muestra cuántos personajes diferentes tiene el jugador.</p></article>
+    <article class="task"><div class="task-label">Desafío adicional</div><h3>🎲 Personaje aleatorio</h3><p>Permite seleccionar al azar un personaje de la lista. Investiga cómo funciona <strong>random.choice()</strong> si ya tienes permiso para utilizar módulos.</p></article>
+   </div>
+  </div>
+ </section>
+
+ <section class="section">
+  <div class="section-head"><div class="num">07</div><h2>Verifica tu sistema</h2></div>
+  <div class="panel">
+   <p>Marca cada logro cuando compruebes que funciona correctamente.</p>
+   <div class="checklist" id="checklist">
+    <label class="check"><input type="checkbox"><span>Creé las listas de personajes y colección.</span></label>
+    <label class="check"><input type="checkbox"><span>El menú se repite hasta elegir salir.</span></label>
+    <label class="check"><input type="checkbox"><span>Puedo recorrer y mostrar todos los Brawlers.</span></label>
+    <label class="check"><input type="checkbox"><span>La búsqueda informa correctamente si un personaje existe.</span></label>
+    <label class="check"><input type="checkbox"><span>Puedo agregar personajes a mi colección.</span></label>
+    <label class="check"><input type="checkbox"><span>Puedo consultar mi colección, incluso si está vacía.</span></label>
+    <label class="check"><input type="checkbox"><span>Utilicé funciones y procedimientos para organizar el código.</span></label>
+    <label class="check"><input type="checkbox"><span>El programa controla las opciones incorrectas.</span></label>
+    <label class="check"><input type="checkbox"><span>Probé todas las opciones del menú.</span></label>
+   </div>
+   <div class="progress-wrap"><div class="progress" id="progress"></div></div>
+   <div class="progress-text" id="progressText">0 de 9 logros completados</div>
+  </div>
+ </section>
+
+ <section class="section">
+  <div class="panel final">
+   <div style="font-size:2rem">🏆 ⭐ 🎮</div>
+   <h2>¡Misión completada!</h2>
+   <p>Tu sistema está listo cuando el jugador puede navegar por todas las opciones sin que el programa se interrumpa inesperadamente.</p>
+   <p><strong>Recuerda:</strong> un buen programador no solo consigue que el código funcione; también lo organiza, lo prueba y se asegura de que sea fácil de entender.</p>
+  </div>
+ </section>
+</main>
+<footer> BRAWL STARS · CENTRO DE OPERACIONES PYTHON · ¡Buena suerte, programador! </footer>
+<script>
+const checks = [...document.querySelectorAll('#checklist input')];
+const progress = document.getElementById('progress');
+const progressText = document.getElementById('progressText');
+function updateProgress(){
+ const done = checks.filter(c=>c.checked).length;
+ progress.style.width = `${done/checks.length*100}%`;
+ progressText.textContent = `${done} de ${checks.length} logros completados`;
+}
+checks.forEach(c=>c.addEventListener('change',updateProgress));
+</script>
+</body>
+</html>
